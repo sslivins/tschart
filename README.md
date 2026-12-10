@@ -61,3 +61,7 @@ cmake -S tests/lvgl -B build-lvgl -DLVGL_DIR=<lvgl v9.5.0 checkout> && cmake --b
 
 The render test writes each scene to `build-lvgl/render_*.bmp`; CI uploads
 them as the `lvgl-renders` artifact.
+
+## License
+
+[MIT](LICENSE) © 2026 Stefan Slivinski
