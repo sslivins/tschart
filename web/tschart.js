@@ -44,7 +44,10 @@ function niceAxis(lo, hi, maxSteps, minStep) {
             let b = ceilTo(hi, step);
             if (a === b) b += step;
             axis = { lo: a, hi: b, step };
-            if (idiv(b - a, step) <= maxSteps) return axis;
+            // A grid anchored at zero needs at least 2 steps to span a range
+            // that crosses zero, so a 1-step limit would never be met.
+            const limit = a < 0 && b > 0 ? Math.max(maxSteps, 2) : maxSteps;
+            if (idiv(b - a, step) <= limit) return axis;
         }
         decade *= 10;
         if (decade > 2147483647 / 5) break;

@@ -23,6 +23,9 @@ test('niceAxis', () => {
     eqAxis(L.niceAxis(0, 0, 5, 1000), 0, 1000);
     const a = L.niceAxis(50, 10, 4, 1);
     assert.ok(a.lo <= 10 && a.hi >= 50);
+    // Short pane (1 tick) with a range across zero: two steps, not a huge one.
+    eqAxis(L.niceAxis(-25, 5, 1, 10), -50, 50, 50);
+    eqAxis(L.niceAxis(10, 40, 1, 10), 0, 50, 50);
 });
 
 test('autoRange', () => {

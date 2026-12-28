@@ -38,7 +38,10 @@ Axis nice_axis(int32_t lo, int32_t hi, int32_t max_steps, int32_t min_step) {
             int64_t b = ceil_to(hi, step);
             if (a == b) b += step;
             axis = {clamp32(a), clamp32(b), clamp32(step)};
-            if ((b - a) / step <= max_steps) return axis;
+            // A grid anchored at zero needs at least 2 steps to span a range
+            // that crosses zero, so a 1-step limit would never be met.
+            const int64_t limit = (a < 0 && b > 0 && max_steps < 2) ? 2 : max_steps;
+            if ((b - a) / step <= limit) return axis;
         }
         decade *= 10;
         if (decade > INT32_MAX / 5) break;
