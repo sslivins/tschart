@@ -491,7 +491,7 @@ const CSS = `
  background:var(--ts-card,rgba(26,26,46,.92));box-shadow:0 4px 16px rgba(0,0,0,.35);
  pointer-events:none;font-size:12px}
 .tschart-row{display:flex;align-items:center;gap:6px;min-height:20px}
-.tschart-row .v{margin-left:auto;padding-left:12px;font-variant-numeric:tabular-nums}
+.tschart-row .v{margin-left:auto;padding-left:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tschart-row.title,.tschart-row.text{color:var(--ts-dim,#8a8a9a)}
 .tschart-row.warning{color:var(--ts-danger,#ff5c5c)}
 .tschart-row .sw{display:inline-block;width:14px;height:3px;border-radius:2px}
