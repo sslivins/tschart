@@ -321,13 +321,16 @@ function uncoveredPermille(fromStart, fromEnd, toStart, toEnd) {
 }
 
 const TICK_STEPS = [900, 1800, 3600, 7200, 10800, 21600, 43200, 86400];
+// Web only (opts.fineTicks): minute steps for windows of a few minutes. The
+// default list, and so every existing chart, is unchanged.
+const FINE_TICK_STEPS = [60, 120, 300, 600, ...TICK_STEPS];
 
-function timeTickStep(window, maxIntervals) {
+function timeTickStep(window, maxIntervals, steps = TICK_STEPS) {
     if (!(maxIntervals >= 1)) maxIntervals = 1;
-    for (const s of TICK_STEPS) {
+    for (const s of steps) {
         if (idiv(window, s) <= maxIntervals) return s;
     }
-    return TICK_STEPS[TICK_STEPS.length - 1];
+    return steps[steps.length - 1];
 }
 
 function firstTick(start, step, sinceMidnight) {
@@ -432,7 +435,7 @@ function relativeLabel(age) {
 const logic = {
     niceAxis, autoRange, mapX, mapY, timeAt, interpolatePlateaus, decimate,
     splitPanes, ticksForHeight, placeTags, panLimits, rubberBand, panTarget,
-    uncoveredPermille, timeTickStep, firstTick, nearestX, nearestTime, groupNotes,
+    uncoveredPermille, timeTickStep, FINE_TICK_STEPS, firstTick, nearestX, nearestTime, groupNotes,
     strengthCss, keyFill, slotX, slotAt, barExtent, labelEvery, panSteps, relativeLabel,
 };
 
@@ -611,7 +614,8 @@ class TsChart {
      *   storageKey, metrics,
      *   input:{pan, cursor} (both default true; without pan a drag moves the cursor),
      *   axis:'outside' (y labels always shown left of the plot, no pills),
-     *   relativeTime: 'now' text -> labels counted back from the window end}
+     *   relativeTime: 'now' text -> labels counted back from the window end,
+     *   fineTicks: true -> 1, 2, 5 and 10 minute time ticks for short windows}
      */
     constructor(root, opts = {}) {
         injectCss();
@@ -1215,7 +1219,8 @@ class TsChart {
         });
 
         // 3. time axis
-        const step = timeTickStep(end - start, Math.max(1, Math.floor((plot.x2 - plot.x1) / 110)));
+        const step = timeTickStep(end - start, Math.max(1, Math.floor((plot.x2 - plot.x1) / 110)),
+                                  this.o.fineTicks ? FINE_TICK_STEPS : TICK_STEPS);
         const fmt = this.o.timeFormat || defaultTimeFormat;
         const rel = this.o.relativeTime;
         const ticks = [];
