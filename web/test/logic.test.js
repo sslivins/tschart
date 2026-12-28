@@ -137,6 +137,18 @@ test('time axis', () => {
     assert.equal(L.timeTickStep(6 * 3600, 4), 7200);
     assert.equal(L.timeTickStep(24 * 3600, 4), 21600);
     assert.equal(L.timeTickStep(7 * 86400, 4), 86400);
+    // Default steps never go below 15 min, whatever the window.
+    assert.equal(L.timeTickStep(600, 4), 900);
+    assert.equal(L.timeTickStep(600, 11), 900);
+    assert.equal(L.timeTickStep(86400, 8), 10800);
+    // Fine steps (opts.fineTicks).
+    const F = L.FINE_TICK_STEPS;
+    assert.equal(L.timeTickStep(600, 4, F), 300);
+    assert.equal(L.timeTickStep(600, 8, F), 120);
+    assert.equal(L.timeTickStep(600, 10, F), 60);
+    assert.equal(L.timeTickStep(2100, 6, F), 600);
+    assert.equal(L.timeTickStep(3600, 4, F), 900);
+    assert.equal(L.timeTickStep(24 * 3600, 4, F), 21600);
     assert.equal(L.firstTick(1000, 900, 1000), 1800);
     assert.equal(L.firstTick(1800, 900, 1800), 1800);
     assert.equal(L.firstTick(5000, 3600, 3600 * 5 + 200), 8400);

@@ -315,6 +315,34 @@ test('utcOffset aligns time ticks to that zone', () => {
     for (const [t, step] of at) assert.equal((t - 7 * 3600 + 1800) % step, 0, `tick ${t} on a ${step}s step`);
 });
 
+// Tick times and steps a chart draws for a window of `span` seconds ending at END.
+function tickTimes(opts, span) {
+    const at = [];
+    const { c } = homeChart(Object.assign({ relativeTime: undefined, utcOffset: () => 0,
+        timeFormat: (t, step) => { at.push([t, step]); return ''; } }, opts));
+    c.setDataset({ start: END - span, end: END, sources: { s: { samples: samples(30, END - span, END), time: 't', gap: 90 } } });
+    c.flush();
+    return at;
+}
+
+test('fineTicks gives minute ticks on a short window', () => {
+    const at = tickTimes({ fineTicks: true }, 600);
+    const steps = new Set(at.map(([, step]) => step));
+    assert.equal(steps.size, 1);
+    const step = [...steps][0];
+    assert.ok([60, 120, 300].includes(step), `step ${step}`);
+    assert.ok(at.length >= 2);
+    for (const [t] of at) assert.equal(t % step, 0);
+});
+
+test('without fineTicks short and long windows keep their ticks', () => {
+    for (const span of [600, 3600, 4 * 3600, 86400]) {
+        for (const [, step] of tickTimes({}, span)) assert.ok(step >= 900, `${span}s window: ${step}s step`);
+    }
+    assert.deepEqual(tickTimes({ fineTicks: true }, 4 * 3600), tickTimes({}, 4 * 3600),
+                     'a 4 h window ticks the same either way');
+});
+
 test('with the cursor off, hover shows nothing', () => {
     const { env, c } = homeChart({ input: { cursor: false } });
     load(c);
