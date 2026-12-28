@@ -66,6 +66,14 @@ static void test_nice_axis() {
     // Swapped args.
     a = nice_axis(50, 10, 4, 1);
     CHECK(a.lo <= 10 && a.hi >= 50);
+    // Short pane (1 tick) with a range across zero: two steps, not a huge one.
+    a = nice_axis(-25, 5, 1, 10);
+    CHECK_EQ(a.lo, -50);
+    CHECK_EQ(a.hi, 50);
+    CHECK_EQ(a.step, 50);
+    a = nice_axis(10, 40, 1, 10);
+    CHECK_EQ(a.lo, 0);
+    CHECK_EQ(a.hi, 50);
 }
 
 static void test_auto_range() {
